@@ -19,6 +19,7 @@ export function LoginScreen({
   onChangeLang,
 }: LoginScreenProps) {
   const t = translations[lang];
+  const isDemoEnabled = import.meta.env.VITE_ENABLE_DEMO_MODE === 'true';
 
   return (
     <div className="min-h-screen bg-[#F4F0EA] flex items-center justify-center p-4">
@@ -64,7 +65,7 @@ export function LoginScreen({
         )}
 
         <div className="space-y-3">
-          {isFirebaseReady && (
+          {isFirebaseReady ? (
             <button
               type="button"
               onClick={onGoogleSignIn}
@@ -73,15 +74,23 @@ export function LoginScreen({
               <LogIn className="w-5 h-5" />
               {t.login.googleBtn}
             </button>
+          ) : (
+            <div className="p-3 border-2 border-black bg-[#FACC15] text-xs font-bold">
+              {lang === 'id'
+                ? 'Firebase belum dikonfigurasi. Lengkapi VITE_FIREBASE_* di frontend/.env untuk login Google.'
+                : 'Firebase is not configured. Set VITE_FIREBASE_* in frontend/.env to enable Google Sign-In.'}
+            </div>
           )}
 
-          <button
-            type="button"
-            onClick={onDemoSignIn}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3 border-2 border-black bg-[#FACC15] font-black text-sm uppercase shadow-[4px_4px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all cursor-pointer"
-          >
-            {t.login.demoBtn}
-          </button>
+          {isDemoEnabled && (
+            <button
+              type="button"
+              onClick={onDemoSignIn}
+              className="w-full flex items-center justify-center gap-2 px-5 py-3 border-2 border-black bg-[#FACC15] font-black text-sm uppercase shadow-[4px_4px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all cursor-pointer"
+            >
+              {t.login.demoBtn}
+            </button>
+          )}
         </div>
       </div>
     </div>
