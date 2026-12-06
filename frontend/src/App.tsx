@@ -13,7 +13,7 @@ import {
   sendSessionMessage,
   syncGoogleUser,
 } from './services/api';
-import { DEFAULT_PERSONAS, DEFAULT_TOPICS } from './data/presets';
+import { getPersonas, getTopics } from './data/presets';
 import { Navbar, type ActiveTab } from './components/Navbar';
 import { HeroJumbotron } from './components/HeroJumbotron';
 import { PracticeSetup } from './components/PracticeSetup';
@@ -304,8 +304,8 @@ export function App() {
               />
             ) : (
               <PracticeSetup
-                personas={DEFAULT_PERSONAS}
-                topics={DEFAULT_TOPICS}
+                personas={getPersonas(lang)}
+                topics={getTopics(lang)}
                 selectedDialect={preferredDialect}
                 onDialectChange={setPreferredDialect}
                 onStartSession={handleStartSession}
