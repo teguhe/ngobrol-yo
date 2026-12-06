@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Play, Sparkles } from 'lucide-react';
 import type { Dialect, Persona, TopicPreset } from '../types';
+import { translations, type Lang } from '../i18n/translations';
 
 interface PracticeSetupProps {
   personas: Persona[];
@@ -9,6 +10,7 @@ interface PracticeSetupProps {
   onDialectChange: (dialect: Dialect) => void;
   onStartSession: (persona: Persona, dialect: Dialect, topic: string) => void;
   isLoading?: boolean;
+  lang: Lang;
 }
 
 export function PracticeSetup({
@@ -18,10 +20,12 @@ export function PracticeSetup({
   onDialectChange,
   onStartSession,
   isLoading = false,
+  lang,
 }: PracticeSetupProps) {
   const [selectedPersonaId, setSelectedPersonaId] = useState<string>(personas[0]?.id || '');
   const [selectedTopic, setSelectedTopic] = useState<string>(topics[0]?.title || '');
   const [customTopic, setCustomTopic] = useState<string>('');
+  const t = translations[lang];
 
   const activePersona = personas.find((p) => p.id === selectedPersonaId) || personas[0];
   const finalTopic = customTopic.trim() || selectedTopic;
@@ -38,10 +42,10 @@ export function PracticeSetup({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
-            1. Choose Your AI Partner
+            {t.setup.step1}
           </h2>
           <span className="text-xs font-bold px-2.5 py-1 bg-white border-2 border-black">
-            {personas.length} Personas
+            {personas.length} {t.setup.personasCount}
           </span>
         </div>
 
@@ -88,7 +92,7 @@ export function PracticeSetup({
       {/* 2. Dialect Selector (US vs UK) */}
       <section className="space-y-4">
         <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
-          2. Select English Dialect
+          {t.setup.step2}
         </h2>
         <div className="grid grid-cols-2 gap-4 max-w-md">
           {(['US', 'UK'] as Dialect[]).map((dialect) => {
@@ -106,10 +110,10 @@ export function PracticeSetup({
               >
                 <div className="text-2xl mb-1">{dialect === 'US' ? '🇺🇸' : '🇬🇧'}</div>
                 <div className="text-base font-black">
-                  {dialect === 'US' ? 'American (US)' : 'British (UK)'}
+                  {dialect === 'US' ? t.setup.usTitle : t.setup.ukTitle}
                 </div>
                 <div className="text-xs font-semibold text-neutral-800">
-                  {dialect === 'US' ? 'en-US voice & slang' : 'en-GB voice & idioms'}
+                  {dialect === 'US' ? t.setup.usSub : t.setup.ukSub}
                 </div>
               </button>
             );
@@ -120,7 +124,7 @@ export function PracticeSetup({
       {/* 3. Topic Selector (Preset Chips + Custom Input) */}
       <section className="space-y-4">
         <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight">
-          3. Pick a Conversation Topic
+          {t.setup.step3}
         </h2>
 
         <div className="flex flex-wrap gap-2.5">
@@ -149,7 +153,7 @@ export function PracticeSetup({
 
         <div className="max-w-xl">
           <label htmlFor="custom-topic" className="block text-xs font-black uppercase mb-1.5">
-            Or enter a custom topic:
+            {t.setup.customLabel}
           </label>
           <input
             id="custom-topic"
@@ -157,7 +161,7 @@ export function PracticeSetup({
             maxLength={120}
             value={customTopic}
             onChange={(e) => setCustomTopic(e.target.value)}
-            placeholder="e.g., Negotiating a remote software engineer salary..."
+            placeholder={t.setup.customPlaceholder}
             className="w-full px-4 py-3 border-2 border-black bg-white font-medium text-sm shadow-[3px_3px_0px_#000] focus:outline-none focus:bg-[#FFFDF5]"
           />
         </div>
@@ -171,7 +175,7 @@ export function PracticeSetup({
           className="inline-flex items-center gap-2.5 px-8 py-4 border-4 border-black bg-[#FACC15] font-black text-lg uppercase tracking-wide shadow-[6px_6px_0px_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#000] disabled:opacity-50 transition-all cursor-pointer"
         >
           <Play className="w-5 h-5 fill-black" />
-          <span>{isLoading ? 'Starting Session...' : 'Start Speaking Session'}</span>
+          <span>{isLoading ? t.setup.startingBtn : t.setup.startBtn}</span>
           <Sparkles className="w-5 h-5" />
         </button>
       </div>

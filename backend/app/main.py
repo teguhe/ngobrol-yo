@@ -1,4 +1,4 @@
-"""TalkVibe FastAPI Application Entrypoint."""
+"""Ngobrol Yo FastAPI Application Entrypoint."""
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,7 +10,7 @@ from app.routers import admin, auth, history, master, sessions
 settings = get_settings()
 
 app = FastAPI(
-    title="TalkVibe API",
+    title="Ngobrol Yo API",
     description="AI-Powered English Conversation & Dialect Practice Platform",
     version="1.0.0",
 )
@@ -35,7 +35,7 @@ async def global_exception_handler(_: Request, exc: Exception) -> JSONResponse:
 
 @app.get("/health", tags=["health"])
 def health_check() -> dict:
-    return {"status": "ok", "service": "talkvibe-backend"}
+    return {"status": "ok", "service": "ngobrol-yo-backend"}
 
 
 app.include_router(auth.router)

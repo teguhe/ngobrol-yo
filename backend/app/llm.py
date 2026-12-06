@@ -1,4 +1,4 @@
-"""LLM inference service for TalkVibe with US/UK dialect & grammar feedback."""
+"""LLM inference service for Ngobrol Yo with US/UK dialect & grammar feedback."""
 
 import json
 from typing import Optional, Tuple

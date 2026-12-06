@@ -1,1 +1,1 @@
-"""TalkVibe Backend Package."""
+"""Ngobrol Yo Backend Package."""

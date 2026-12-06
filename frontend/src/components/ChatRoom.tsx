@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, Send, Volume2, VolumeX, PhoneOff, Sparkles } from 'lucide-react';
 import type { ChatMessage, Dialect, Persona } from '../types';
+import { translations, type Lang } from '../i18n/translations';
 
 interface ChatRoomProps {
   sessionId: string;
@@ -11,6 +12,7 @@ interface ChatRoomProps {
   onSendMessage: (text: string) => Promise<void>;
   onEndSession: () => void;
   isSending?: boolean;
+  lang: Lang;
 }
 
 interface SpeechRecognitionEventLike {
@@ -42,6 +44,7 @@ export function ChatRoom({
   onSendMessage,
   onEndSession,
   isSending = false,
+  lang,
 }: ChatRoomProps) {
   const [inputText, setInputText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
@@ -49,13 +52,12 @@ export function ChatRoom({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const lastSpokenIdRef = useRef<string | null>(null);
+  const t = translations[lang];
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Auto-play TTS for newest AI message
   useEffect(() => {
     if (!ttsEnabled || messages.length === 0) return;
     const lastMsg = messages[messages.length - 1];
@@ -94,7 +96,7 @@ export function ChatRoom({
     const SpeechRecognitionCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechRecognitionCtor) {
-      alert('Web Speech API is not supported in this browser. Please type your message.');
+      alert(t.chat.speechUnsupported);
       return;
     }
 
@@ -149,7 +151,7 @@ export function ChatRoom({
               </span>
             </div>
             <p className="text-xs font-bold text-neutral-800 truncate max-w-xs sm:max-w-md">
-              Topic: {topic}
+              {t.chat.topicPrefix} {topic}
             </p>
           </div>
         </div>
@@ -177,7 +179,7 @@ export function ChatRoom({
             className="flex items-center gap-1.5 px-3 py-2 border-2 border-black bg-[#FF6B6B] font-black text-xs uppercase shadow-[3px_3px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] cursor-pointer"
           >
             <PhoneOff className="w-4 h-4" />
-            <span>End Session</span>
+            <span>{t.chat.endSession}</span>
           </button>
         </div>
       </div>
@@ -187,7 +189,7 @@ export function ChatRoom({
         <div className="mx-4 mt-3 px-4 py-2.5 border-2 border-black bg-[#4EFA8B] shadow-[3px_3px_0px_#000] flex items-start gap-2 text-xs sm:text-sm font-bold">
           <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
           <div>
-            <span className="uppercase font-black mr-1.5">Grammar Tip:</span>
+            <span className="uppercase font-black mr-1.5">{t.chat.grammarTip}</span>
             <span>{latestGrammarFeedback}</span>
           </div>
         </div>
@@ -209,7 +211,7 @@ export function ChatRoom({
               >
                 <div className="flex items-center justify-between gap-4 mb-1">
                   <span className="text-xs font-black uppercase">
-                    {isUser ? 'You' : persona.name}
+                    {isUser ? t.chat.you : persona.name}
                   </span>
                   <span className="text-[11px] font-bold text-neutral-700">
                     {msg.timestamp}
@@ -247,11 +249,7 @@ export function ChatRoom({
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
-          placeholder={
-            isRecording
-              ? 'Listening... speak in English'
-              : 'Type or use mic to speak in English...'
-          }
+          placeholder={isRecording ? t.chat.listening : t.chat.placeholder}
           className="flex-1 px-4 py-3 border-2 border-black bg-[#F4F0EA] font-medium text-sm focus:outline-none focus:bg-white"
         />
 
@@ -261,7 +259,9 @@ export function ChatRoom({
           className="px-5 py-3 border-2 border-black bg-[#4EFA8B] font-black text-sm uppercase shadow-[3px_3px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
         >
           <Send className="w-4 h-4" />
-          <span className="hidden sm:inline">{isSending ? 'Sending...' : 'Send'}</span>
+          <span className="hidden sm:inline">
+            {isSending ? t.chat.sending : t.chat.send}
+          </span>
         </button>
       </form>
     </div>

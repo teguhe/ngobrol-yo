@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { LogOut, ShieldCheck, Info, History, MessageSquare, ChevronDown } from 'lucide-react';
+import { LogOut, ShieldCheck, Info, History, MessageSquare, ChevronDown, Languages } from 'lucide-react';
 import type { UserProfile } from '../types';
+import { translations, type Lang } from '../i18n/translations';
 
 export type ActiveTab = 'practice' | 'history' | 'admin';
 
@@ -10,6 +11,8 @@ interface NavbarProps {
   onSelectTab: (tab: ActiveTab) => void;
   onOpenAbout: () => void;
   onSignOut: () => void;
+  lang: Lang;
+  onChangeLang: (lang: Lang) => void;
 }
 
 export function Navbar({
@@ -18,9 +21,12 @@ export function Navbar({
   onSelectTab,
   onOpenAbout,
   onSignOut,
+  lang,
+  onChangeLang,
 }: NavbarProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const t = translations[lang];
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -42,7 +48,7 @@ export function Navbar({
             onClick={() => onSelectTab('practice')}
             className="bg-[#FACC15] px-3 py-1.5 border-2 border-black font-black text-lg uppercase tracking-wider shadow-[3px_3px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_#000] transition-all cursor-pointer"
           >
-            TalkVibe 🎙️
+            {t.brand}
           </button>
         </div>
 
@@ -58,7 +64,7 @@ export function Navbar({
             }`}
           >
             <MessageSquare className="w-4 h-4" />
-            <span>Practice</span>
+            <span>{t.nav.practice}</span>
           </button>
 
           <button
@@ -71,7 +77,7 @@ export function Navbar({
             }`}
           >
             <History className="w-4 h-4" />
-            <span>History</span>
+            <span>{t.nav.history}</span>
           </button>
 
           {user.isSuperAdmin && (
@@ -85,18 +91,39 @@ export function Navbar({
               }`}
             >
               <ShieldCheck className="w-4 h-4" />
-              <span className="hidden sm:inline">Admin</span>
+              <span className="hidden sm:inline">{t.nav.admin}</span>
             </button>
           )}
+
+          {/* EN / ID Language Switcher */}
+          <div
+            className="flex items-center border-2 border-black bg-white shadow-[2px_2px_0px_#000]"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <Languages className="w-3.5 h-3.5 ml-2 mr-1 hidden sm:block" />
+            {(['en', 'id'] as Lang[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => onChangeLang(code)}
+                className={`px-2 py-1 text-xs font-black uppercase cursor-pointer transition-colors ${
+                  lang === code ? 'bg-[#FACC15]' : 'bg-white hover:bg-[#F4F0EA]'
+                }`}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
 
           <button
             type="button"
             onClick={onOpenAbout}
-            aria-label="About App"
+            aria-label={t.nav.about}
             className="flex items-center gap-1 px-2.5 py-1.5 border-2 border-black bg-white hover:bg-[#FACC15] font-bold text-sm transition-colors cursor-pointer"
           >
             <Info className="w-4 h-4" />
-            <span className="hidden md:inline">About</span>
+            <span className="hidden md:inline">{t.nav.about}</span>
           </button>
 
           {/* Profile Dropdown */}
@@ -134,7 +161,7 @@ export function Navbar({
                 {user.isSuperAdmin && (
                   <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FACC15] border-2 border-black text-xs font-black uppercase tracking-wider">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    SUPER ADMIN
+                    {t.nav.superAdmin}
                   </div>
                 )}
 
@@ -147,7 +174,7 @@ export function Navbar({
                   className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-2 bg-[#FF6B6B] border-2 border-black font-black text-sm uppercase shadow-[3px_3px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_#000] transition-all cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
-                  Sign Out
+                  {t.nav.signOut}
                 </button>
               </div>
             )}

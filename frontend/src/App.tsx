@@ -22,6 +22,7 @@ import { HistoryPage } from './components/HistoryPage';
 import { AdminLogs } from './components/AdminLogs';
 import { AboutModal } from './components/AboutModal';
 import { LoginScreen } from './components/LoginScreen';
+import type { Lang } from './i18n/translations';
 import type {
   AuditLogEntry,
   ChatMessage,
@@ -32,8 +33,13 @@ import type {
 } from './types';
 
 const SUPER_ADMIN_EMAIL = 'teguhe@gmail.com';
+const LANG_STORAGE_KEY = 'ngobrol_yo_lang';
 
 export function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    return saved === 'en' || saved === 'id' ? saved : 'id';
+  });
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('practice');
@@ -53,6 +59,11 @@ export function App() {
   const [history, setHistory] = useState<ChatSession[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
 
+  function handleChangeLang(nextLang: Lang) {
+    setLang(nextLang);
+    localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+  }
+
   useEffect(() => {
     if (!auth) return;
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
@@ -60,12 +71,12 @@ export function App() {
         const email = fbUser.email || '';
         setUser({
           uid: fbUser.uid,
-          name: fbUser.displayName || 'TalkVibe Learner',
+          name: fbUser.displayName || 'Ngobrol Yo Learner',
           email,
           photoURL:
             fbUser.photoURL ||
             `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
-              fbUser.displayName || 'TV'
+              fbUser.displayName || 'NY'
             )}`,
           isSuperAdmin: email.toLowerCase() === SUPER_ADMIN_EMAIL,
         });
@@ -150,7 +161,6 @@ export function App() {
         ],
       });
     } catch {
-      // Offline / local fallback greeting
       const greeting =
         dialect === 'US'
           ? `Hey there! I'm ${persona.name}. Ready to chat about "${topic}"? Tell me what you think!`
@@ -250,6 +260,8 @@ export function App() {
         onDemoSignIn={handleDemoSignIn}
         isFirebaseReady={isFirebaseConfigured}
         error={authError}
+        lang={lang}
+        onChangeLang={handleChangeLang}
       />
     );
   }
@@ -262,6 +274,8 @@ export function App() {
         onSelectTab={setActiveTab}
         onOpenAbout={() => setIsAboutOpen(true)}
         onSignOut={handleSignOut}
+        lang={lang}
+        onChangeLang={handleChangeLang}
       />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -272,6 +286,7 @@ export function App() {
                 userName={user.name}
                 totalSessions={history.length}
                 preferredDialect={preferredDialect}
+                lang={lang}
               />
             )}
 
@@ -285,6 +300,7 @@ export function App() {
                 onSendMessage={handleSendMessage}
                 onEndSession={handleEndSession}
                 isSending={isSendingMessage}
+                lang={lang}
               />
             ) : (
               <PracticeSetup
@@ -294,19 +310,24 @@ export function App() {
                 onDialectChange={setPreferredDialect}
                 onStartSession={handleStartSession}
                 isLoading={isStartingSession}
+                lang={lang}
               />
             )}
           </>
         )}
 
-        {activeTab === 'history' && <HistoryPage sessions={history} />}
+        {activeTab === 'history' && <HistoryPage sessions={history} lang={lang} />}
 
         {activeTab === 'admin' && user.isSuperAdmin && (
-          <AdminLogs logs={auditLogs} />
+          <AdminLogs logs={auditLogs} lang={lang} />
         )}
       </main>
 
-      <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+      <AboutModal
+        isOpen={isAboutOpen}
+        onClose={() => setIsAboutOpen(false)}
+        lang={lang}
+      />
     </div>
   );
 }
